@@ -1,0 +1,11 @@
+{
+    "python.terminal.useEnvFile": true,
+    "python-envs.pythonProjects": [
+        {
+            "path": "scm-ai-agents",
+            "envManager": "ms-python.python:venv",
+            "packageManager": "ms-python.python:pip"
+        }
+    ],
+    "cmake.sourceDirectory": "C:/Users/Lenovo/Desktop/scm-ai-agents-full-main/FreshGuard/mobile/windows"
+}

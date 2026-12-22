@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FreshGuard · Live Quality Dashboard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🍅%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#18223a;--line:#243253;--text:#e7ecf7;--mute:#8a97b5;--good:#34d399;--bad:#f87171;--warn:#fbbf24;--acc:#60a5fa;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3fa;--line:#dbe2f0;--text:#18223a;--mute:#5d6b8a;color-scheme:light}}
+:root[data-theme=light]{--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3fa;--line:#dbe2f0;--text:#18223a;--mute:#5d6b8a;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:17px;margin:0;margin-inline-end:auto}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--mute);background:var(--panel)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.ok .dot{background:var(--good);box-shadow:0 0 8px var(--good)}.err .dot{background:var(--bad)}.wait .dot{background:var(--warn)}
+button,input{font:inherit;color:inherit}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}.btn:hover{border-color:var(--acc)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;padding:16px;max-width:1750px;margin:auto}
+.main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.card h2{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi .v{font-size:28px;font-weight:700;line-height:1.1}.kpi .s{font-size:12px;color:var(--mute);min-height:18px}
+.kpi.bad .v{color:var(--bad)}.kpi.good .v{color:var(--good)}.kpi.low .v{color:var(--warn)}
+.c-rate{grid-column:span 8}.c-prod{grid-column:span 4}.c-def{grid-column:span 5}.c-lines{grid-column:span 7}.c-feed{grid-column:span 7}.c-alerts{grid-column:span 5}
+.chart{position:relative;height:250px}.chart.sm{height:210px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{color:var(--mute);font-weight:500;text-align:start;padding:4px 6px}td{padding:5px 6px;border-top:1px solid var(--line);white-space:nowrap}
+.scroll{max-height:340px;overflow:auto}
+.chip:empty{display:none}.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px}.chip.good{background:#34d39922;color:var(--good)}.chip.bad{background:#f8717122;color:var(--bad)}
+.chip.warn{background:#fbbf2422;color:var(--warn)}.chip.acc{background:#60a5fa22;color:var(--acc)}
+@keyframes fl{from{background:#60a5fa44}to{background:transparent}}.new td{animation:fl 1.6s}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0}.bar b{width:84px;font-weight:500}.bar i{flex:1;height:9px;border-radius:9px;background:var(--panel2);position:relative;overflow:hidden}
+.bar i u{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:9px}.bar.bad i u{background:var(--bad)}.bar span{width:120px;text-align:end;font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs .btn{padding:1px 9px;font-size:12px;text-transform:none;letter-spacing:0}.tabs .on{border-color:var(--acc);color:var(--acc)}
+.al{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}.al small{color:var(--mute);display:block}.al.unread{border-inline-start:3px solid var(--warn);padding-inline-start:8px}
+.empty{color:var(--mute);padding:20px;text-align:center}
+.chat{position:sticky;top:64px;height:calc(100vh - 80px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.chat h2{padding:12px 14px;margin:0;border-bottom:1px solid var(--line)}
+#msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:92%;padding:9px 12px;border-radius:12px;white-space:normal;word-wrap:break-word;line-height:1.55}
+.m.user{align-self:flex-end;background:var(--acc);color:#06101f}.m.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.m ul{margin:4px 0;padding-inline-start:20px}.m code{background:var(--panel);padding:0 4px;border-radius:4px}
+.trace{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}.trace .chip{font-size:11px}
+.meta{font-size:11px;color:var(--mute);margin-top:6px}.meta .bad{color:var(--bad)}.meta .good{color:var(--good)}
+.sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}.sug .btn{font-size:12px;border-radius:99px}
+#f{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+#q{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none}#q:focus{border-color:var(--acc)}
+#f .btn{background:var(--acc);color:#06101f;border:0;font-weight:600}#f .btn:disabled{opacity:.5}
+footer{padding:6px 16px 20px;text-align:center;color:var(--mute);font-size:12px}
+#toast{position:fixed;inset-inline-start:50%;top:70px;transform:translateX(-50%);background:var(--bad);color:#fff;padding:8px 16px;border-radius:10px;display:none;z-index:9;box-shadow:0 8px 30px #0006}
+@media(max-width:1200px){.app{grid-template-columns:1fr}.chat{position:static;height:75vh}.c-rate,.c-prod,.c-def,.c-lines,.c-feed,.c-alerts{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍅 FreshGuard <span style="color:var(--mute);font-weight:400" data-i="sub"></span></h1>
+  <span class="pill wait" id="pBack"><i class="dot"></i><span>Backend</span></span>
+  <span class="pill wait" id="pStream"><i class="dot"></i><span>Stream</span></span>
+  <span class="pill" id="pLlm"><i class="dot"></i><span>LLM</span></span>
+  <span class="pill" id="clock"></span>
+  <button class="btn" id="theme" title="Theme">🌓</button>
+  <button class="btn" id="lang">العربية</button>
+</header>
+<div id="toast"></div>
+<div class="app">
+  <div class="main">
+    <section class="kpis" id="kpis"></section>
+    <section class="card c-rate"><h2><span data-i="tRate"></span><span id="rateNote"></span></h2><div class="chart"><canvas id="cRate"></canvas></div></section>
+    <section class="card c-prod"><h2 data-i="tProd"></h2><div class="chart"><canvas id="cProd"></canvas></div></section>
+    <section class="card c-def"><h2 data-i="tDef"></h2><div class="chart sm"><canvas id="cDef"></canvas></div></section>
+    <section class="card c-lines"><h2 data-i="tLines"></h2><div id="lines"></div></section>
+    <section class="card c-feed"><h2><span data-i="tFeed"></span><span class="chip acc" id="rate1m"></span></h2><div class="scroll"><table><thead><tr id="feedHead"></tr></thead><tbody id="feed"></tbody></table></div></section>
+    <section class="card c-alerts"><h2><span data-i="tAlerts"></span><span class="tabs" id="tabs"></span></h2><div class="scroll" id="alerts"></div></section>
+  </div>
+  <aside class="card chat">
+    <h2><span data-i="tChat"></span><span class="chip acc" id="route"></span></h2>
+    <div id="msgs" aria-live="polite"></div>
+    <div class="sug" id="sug"></div>
+    <form id="f"><input id="q" autocomplete="off" maxlength="2000"><button class="btn" id="send" data-i="send"></button></form>
+  </aside>
+</div>
+<footer id="foot"></footer>
+<script src="/static/vendor/chart.umd.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={en:{sub:'live quality dashboard',backend:'Backend',stream:'Stream',mn:'min',welcome:"Hi! I'm the FreshGuard assistant. Ask me about defect rates, alerts, lines, production or costs. Every figure I give is checked against the system data.",tRate:'Defect rate over time',tProd:'Defect rate by product',tDef:'Defect types',tLines:'Production lines',tFeed:'Live inspections',tAlerts:'Alerts',tChat:'AI assistant',send:'Send',ph:'Ask about quality, alerts, costs…',
+ total:'Inspections',totalAll:'All recorded inspections',rate:'Defect rate',bad:'Defective',review:'Needs review',alerts:'Unread alerts',flow:'Throughput',perMin:'Per minute',rolling:'5-min rolling',thr:'Alert threshold',
+ time:'Time',product:'Product',status:'Status',defect:'Defect',conf:'Conf.',line:'Line',good:'good',defective:'defective',all:'All',unread:'Unread',dr:'Defect rate',nr:'Needs review',
+ live:'live',down:'down',conn:'connecting…',low:'low sample',ver:'verified',unver:'unverified figures',none:'No data yet',noAl:'No alerts',above:'above threshold',of:'of',minute:'/min',avg:'avg conf.',line_:'Line',
+ sg:["What is the recorded defect rate?","Which product is worst?","Compare the production lines","Summarize the alerts","Summarize the recorded report"],routes:{quality:'Quality',business:'Business',report:'Report',general:'General',write_request:'Read-only',out_of_scope:'Out of scope'},
+ stages:{validating:'verifying figures…',repairing:'correcting…'},err:'Something went wrong',q:'questions',tok:'tokens'},
+ar:{sub:'لوحة الجودة المباشرة',backend:'الخادم',stream:'البث',mn:'دقيقة',welcome:'أهلاً! أنا مساعد FreshGuard. اسألني عن نسب العيوب والتنبيهات والخطوط والإنتاج والتكاليف. وكل رقم بقوله بيتراجع مقابل بيانات النظام.',tRate:'نسبة العيب عبر الوقت',tProd:'نسبة العيب لكل منتج',tDef:'أنواع العيوب',tLines:'خطوط الإنتاج',tFeed:'الفحوصات المباشرة',tAlerts:'التنبيهات',tChat:'المساعد الذكي',send:'إرسال',ph:'اسأل عن الجودة والتنبيهات والتكاليف…',
+ total:'الفحوصات المسجلة',totalAll:'كل الفحوصات المسجلة',rate:'نسبة العيب',bad:'معيب',review:'محتاج مراجعة',alerts:'تنبيهات غير مقروءة',flow:'معدل الفحص',perMin:'كل دقيقة',rolling:'متوسط 5 دقايق',thr:'حد التنبيه',
+ time:'الوقت',product:'المنتج',status:'الحالة',defect:'العيب',conf:'الثقة',line:'الخط',good:'سليم',defective:'معيب',all:'الكل',unread:'غير مقروء',dr:'نسبة العيب',nr:'محتاج مراجعة',
+ live:'شغال',down:'واقف',conn:'جاري الاتصال…',low:'عينة صغيرة',ver:'متحقق منها',unver:'أرقام لم يتم التحقق منها',none:'لا توجد بيانات',noAl:'مفيش تنبيهات',above:'فوق الحد',of:'من',minute:'/د',avg:'متوسط الثقة',line_:'خط',
+ sg:['نسبة العيب المسجلة كام؟','أنهي منتج الأسوأ؟','قارن بين الخطوط','لخّصلي التنبيهات','لخّصلي التقرير المسجل'],routes:{quality:'جودة',business:'أعمال',report:'تقرير',general:'عام',write_request:'قراءة فقط',out_of_scope:'خارج النطاق'},
+ stages:{validating:'بتحقق من الأرقام…',repairing:'بصحّح…'},err:'حصلت مشكلة',q:'سؤال',tok:'token'}};
+let lang=localStorage.getItem('lang')||(navigator.language.startsWith('ar')?'ar':'en');const t=k=>I[lang][k]??k;
+const S={state:null,feed:[],alerts:[],filter:'all',ids:new Set(),sid:null,busy:false,stream:'wait'};
+let theme=localStorage.getItem('theme')||'';const applyTheme=()=>theme?document.documentElement.dataset.theme=theme:delete document.documentElement.dataset.theme;applyTheme();
+const pct=(v,d=1)=>v==null?'—':(v*100).toFixed(d)+'%';
+const tz=()=>S.state?.tz||'Africa/Cairo';
+const fmt=(iso,sec)=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:tz(),hour:'2-digit',minute:'2-digit',second:sec?'2-digit':undefined,hour12:false}).format(new Date(iso))}catch{return iso}};
+const cssv=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const PAL={rotten:'#f87171',mold:'#a78bfa',bruised:'#fbbf24',unspecified:'#8a97b5'};
+
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#lang').textContent=lang==='ar'?'English':'العربية';
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));$('#q').placeholder=t('ph');
+ $('#sug').innerHTML=t('sg').map(s=>`<button class="btn" type="button">${esc(s)}</button>`).join('');
+ $('#feedHead').innerHTML=['time','product','status','defect','conf','line'].map(k=>`<th>${t(k)}</th>`).join('')+'<th></th>';
+ $('#tabs').innerHTML=[['all','all'],['defect_rate','dr'],['needs_review','nr'],['unread','unread']].map(([k,l])=>`<button class="btn ${S.filter===k?'on':''}" data-f="${k}">${t(l)}</button>`).join('');
+ initCharts();renderAll();setPill('#pStream',S.stream,S.stream==='ok'?`${t('stream')} · ${t('live')}`:t('conn'));}
+$('#theme').onclick=()=>{const light=theme?theme==='light':matchMedia('(prefers-color-scheme: light)').matches;theme=light?'dark':'light';localStorage.setItem('theme',theme);applyTheme();applyLang()};
+$('#lang').onclick=()=>{lang=lang==='ar'?'en':'ar';localStorage.setItem('lang',lang);applyLang()};
+$('#tabs').onclick=e=>{const f=e.target.dataset.f;if(f){S.filter=f;applyLang()}};
+$('#sug').onclick=e=>{if(e.target.matches('button'))ask(e.target.textContent)};
+
+/* ---------- charts ---------- */
+let cRate,cProd,cDef;
+const thrPlugin={id:'thr',afterDatasetsDraw(c,_a,o){const x=c.scales.x;if(!x||o.v==null)return;const px=x.getPixelForValue(o.v),a=c.chartArea,g=c.ctx;g.save();g.strokeStyle='#f87171';g.setLineDash([5,4]);g.beginPath();g.moveTo(px,a.top);g.lineTo(px,a.bottom);g.stroke();g.restore()}};
+function initCharts(){[cRate,cProd,cDef].forEach(c=>c&&c.destroy());
+ Chart.defaults.color=cssv('--mute');Chart.defaults.borderColor=cssv('--line');Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;
+ const pc=v=>v+'%';
+ cRate=new Chart($('#cRate'),{type:'line',data:{labels:[],datasets:[
+  {label:t('perMin'),data:[],borderColor:'#60a5fa66',backgroundColor:'#60a5fa22',fill:true,tension:.3,pointRadius:0,borderWidth:1.5},
+  {label:t('rolling'),data:[],borderColor:'#60a5fa',tension:.3,pointRadius:0,borderWidth:2.5},
+  {label:t('thr'),data:[],borderColor:'#f87171',borderDash:[6,4],pointRadius:0,borderWidth:1.5}]},
+  options:{animation:false,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{ticks:{maxTicksLimit:8},grid:{display:false}},y:{beginAtZero:true,ticks:{callback:pc}}},
+  plugins:{legend:{labels:{boxWidth:12}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y==null?'—':c.parsed.y.toFixed(1)+'%'}`,afterBody:i=>{const s=S.state?.series?.[i[0].dataIndex];return s?`n = ${s.n}`:''}}}}}});
+ cProd=new Chart($('#cProd'),{type:'bar',data:{labels:[],datasets:[{data:[],borderRadius:6}]},plugins:[thrPlugin],
+  options:{indexAxis:'y',animation:false,maintainAspectRatio:false,scales:{x:{beginAtZero:true,ticks:{callback:pc}},y:{grid:{display:false}}},plugins:{legend:{display:false},thr:{v:null},
+  tooltip:{callbacks:{label:c=>{const p=S.state?.by_product?.[c.dataIndex];return p?`${c.parsed.x.toFixed(1)}% (${p.defective}/${p.total})`:''}}}}}});
+ cDef=new Chart($('#cDef'),{type:'doughnut',data:{labels:[],datasets:[{data:[],backgroundColor:[],borderWidth:0}]},options:{animation:false,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom',labels:{boxWidth:12}}}}});}
+
+/* ---------- rendering ---------- */
+function kpi(cls,label,val,sub){return `<div class="card kpi ${cls}"><h2>${esc(label)}</h2><div class="v"><bdi dir="ltr">${val}</bdi></div><div class="s">${sub||''}</div></div>`}
+function renderState(){const s=S.state;if(!s)return;const k=s.kpis,thr=s.threshold;
+ const totalLabel=s.range==='all_history'?t('totalAll'):t('total');
+ $('#kpis').innerHTML=kpi('',totalLabel,k.total.toLocaleString(),`${k.good.toLocaleString()} ${t('good')}`)+
+  kpi(k.above_threshold?'bad':(k.sample_ok?'good':'low'),t('rate'),pct(k.defect_rate),k.above_threshold?`⚠ ${t('above')} (${pct(thr,0)})`:(k.sample_ok?`${t('thr')} ${pct(thr,0)}`:t('low')))+
+  kpi(k.defective?'bad':'',t('bad'),k.defective.toLocaleString(),'')+
+  kpi(k.needs_review?'low':'',t('review'),k.needs_review.toLocaleString()+(k.needs_review_exact?'':'+'),'')+
+  kpi(k.unread_alerts?'bad':'',t('alerts'),k.unread_alerts,'')+
+  kpi('',t('flow'),`${k.throughput_per_min}<small style="font-size:13px;color:var(--mute)"> ${t('minute')}</small>`,`${t('avg')} ${pct(k.avg_confidence,0)}`);
+ const se=s.series,th=thr*100;cRate.data.labels=se.map(p=>fmt(p.t));cRate.data.datasets[0].data=se.map(p=>p.rate==null?null:p.rate*100);
+ cRate.data.datasets[1].data=se.map(p=>p.rolling==null?null:p.rolling*100);cRate.data.datasets[2].data=se.map(()=>th);cRate.options.scales.y.suggestedMax=Math.max(30,th*1.4);cRate.update('none');
+ $('#rateNote').textContent=se.length?`${se.length} ${t('mn')}`:t('none');
+ const bp=s.by_product;cProd.data.labels=bp.map(p=>p.key);cProd.data.datasets[0].data=bp.map(p=>(p.rate||0)*100);
+ cProd.data.datasets[0].backgroundColor=bp.map(p=>p.above?'#f87171':(p.low_sample?'#8a97b5':'#60a5fa'));cProd.options.plugins.thr.v=th;cProd.update('none');
+ const bd=s.by_defect;cDef.data.labels=bd.map(d=>`${d.key} (${d.count})`);cDef.data.datasets[0].data=bd.map(d=>d.count);cDef.data.datasets[0].backgroundColor=bd.map(d=>PAL[d.key]||'#60a5fa');cDef.update('none');
+ $('#lines').innerHTML=s.by_line.length?s.by_line.map(l=>`<div class="bar ${l.above?'bad':''}"><b>${t('line_')} ${esc(l.key)}</b><i><u style="width:${Math.min(100,(l.rate||0)*100/Math.max(thr*2,.01)*1)}%"></u></i><span>${pct(l.rate)} · ${l.defective} ${t('of')} ${l.total}${l.low_sample?' · '+t('low'):''}</span></div>`).join(''):`<div class="empty">${t('none')}</div>`;
+ $('#rate1m').textContent=`${k.throughput_per_min}${t('minute')}`;setPill('#pBack',s.backend.ok===null?'wait':s.backend.ok?'ok':'err',s.backend.ok?`${t('backend')} · ${t('live')}${s.backend.latency_ms!=null?' · '+s.backend.latency_ms+'ms':''}`:(s.backend.ok===false?`${t('backend')} · ${t('down')}`:t('conn')));}
+function row(r,fresh){return `<tr class="${fresh?'new':''}"><td>${fmt(r.captured_at,1)}</td><td>${esc(r.product_type)}</td><td><span class="chip ${r.status==='good'?'good':'bad'}">${t(r.status)}</span></td><td>${esc(r.defect_type||'')}</td><td>${r.confidence==null?'':(r.confidence*100).toFixed(0)+'%'}</td><td>${esc(r.line_id??'')}</td><td>${r.needs_review?'<span class="chip warn">!</span>':''}</td></tr>`}
+function renderFeed(fresh=new Set()){$('#feed').innerHTML=S.feed.slice(0,14).map(r=>row(r,fresh.has(r.id))).join('')||`<tr><td colspan="7" class="empty">${t('none')}</td></tr>`}
+function renderAlerts(){let a=S.alerts;if(S.filter==='unread')a=a.filter(x=>!x.is_read);else if(S.filter!=='all')a=a.filter(x=>x.type===S.filter);
+ const g=[];for(const x of a){const p=g[g.length-1];if(p&&x.type==='defect_rate'&&p.type===x.type&&p.batch_id===x.batch_id&&Math.abs(new Date(p.created_at)-new Date(x.created_at))<9e5){p.n++;p.last=x.created_at;if(!x.is_read)p.unread=true}else g.push({...x,n:1,last:x.created_at,unread:!x.is_read})}
+ $('#alerts').innerHTML=g.slice(0,25).map(x=>`<div class="al ${x.unread?'unread':''}"><span class="chip ${x.type==='defect_rate'?'bad':'warn'}">${x.type==='defect_rate'?t('dr'):t('nr')}</span><div style="flex:1" dir="auto">${esc(x.message)}${x.n>1?` <span class="chip acc">×${x.n}</span>`:''}<small>${fmt(x.created_at,1)}${x.defect_rate!=null?' · '+pct(x.defect_rate):''}</small></div></div>`).join('')||`<div class="empty">${t('noAl')}</div>`}
+function renderAll(){renderState();renderFeed();renderAlerts()}
+function setPill(id,cls,text){const e=$(id);e.className='pill '+cls;e.lastElementChild.textContent=text}
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',5000)}
+
+/* ---------- live stream ---------- */
+function connect(){const es=new EventSource('/api/stream');
+ es.onopen=()=>{S.stream='ok';setPill('#pStream','ok',`${t('stream')} · ${t('live')}`)};es.onerror=()=>{S.stream='wait';setPill('#pStream','wait',t('conn'))};
+ es.addEventListener('snapshot',e=>{const d=JSON.parse(e.data);S.state=d.state;S.feed=d.feed;S.alerts=d.alerts;S.ids=new Set(d.feed.map(r=>r.id));renderAll()});
+ es.addEventListener('state',e=>{S.state=JSON.parse(e.data);renderState()});
+ es.addEventListener('feed',e=>{const fresh=new Set(),add=JSON.parse(e.data).filter(r=>!S.ids.has(r.id));add.forEach(r=>{S.ids.add(r.id);fresh.add(r.id)});S.feed=[...add,...S.feed].slice(0,100);renderFeed(fresh)});
+ es.addEventListener('alerts',e=>{const add=JSON.parse(e.data).reverse();S.alerts=[...add,...S.alerts].slice(0,50);renderAlerts();const d=add.find(a=>a.type==='defect_rate');if(d)toast('⚠ '+d.message)});
+ es.addEventListener('backend',e=>{if(S.state){S.state.backend=JSON.parse(e.data);renderState()}});}
+async function health(){try{const h=await (await fetch('/api/health')).json(),u=h.usage;
+ setPill('#pLlm',h.llm.mode==='openai'?'ok':'wait',`LLM · ${h.llm.mode}${h.llm.mode==='openai'?' · '+h.llm.main:''}`);
+ $('#foot').textContent=`${u.questions} ${t('q')} · ${(u.prompt_tokens+u.completion_tokens).toLocaleString()} ${t('tok')} · ~$${u.cost_usd}${u.avg_latency_ms?' · '+u.avg_latency_ms+'ms':''}${h.llm.mode==='mock'?' · offline demo (mock LLM)':''}`}catch{}}
+setInterval(()=>{$('#clock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:tz(),dateStyle:'medium',timeStyle:'medium'}).format(new Date())+' · '+tz()},1000);
+
+/* ---------- chat ---------- */
+function md(text){const out=[];let list=false;for(const raw of esc(text).split('\n')){const m=raw.match(/^\s*[-•*]\s+(.*)/),l=(m?m[1]:raw).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`(.+?)`/g,'<code>$1</code>');
+ if(m){if(!list){out.push('<ul>');list=true}out.push('<li>'+l+'</li>')}else{if(list){out.push('</ul>');list=false}out.push(raw.trim()?l+'<br>':'<div style="height:6px"></div>')}}
+ return out.join('')+(list?'</ul>':'')}
+function addMsg(kind,html){const d=document.createElement('div');d.className='m '+kind;d.dir='auto';d.innerHTML=html;$('#msgs').appendChild(d);$('#msgs').scrollTop=1e9;return d}
+async function ask(text){text=text.trim();if(!text||S.busy)return;S.busy=true;$('#send').disabled=true;$('#q').value='';addMsg('user',esc(text));
+ const b=addMsg('bot','<div class="trace"></div><div class="txt"></div><div class="meta"></div>'),tr=b.querySelector('.trace'),tx=b.querySelector('.txt'),mt=b.querySelector('.meta');let raw='';mt.textContent='…';
+ const onFrame=f=>{let ev='message',data='';for(const l of f.split('\n')){if(l.startsWith('event:'))ev=l.slice(6).trim();else if(l.startsWith('data:'))data+=l.slice(5).trim()}if(!data)return;const d=JSON.parse(data);
+  if(ev==='start')S.sid=d.session_id;
+  else if(ev==='route'){$('#route').textContent=t('routes')[d.route]||d.route}
+  else if(ev==='tool')tr.insertAdjacentHTML('beforeend',`<span class="chip ${d.ok?'acc':'bad'}" title="${esc(JSON.stringify(d.args))}">${esc(d.name)} ${d.ms}ms</span>`);
+  else if(ev==='status')mt.textContent=t('stages')[d.stage]||d.stage;
+  else if(ev==='answer'){raw+=d.delta;tx.innerHTML=md(raw);mt.textContent='';$('#msgs').scrollTop=1e9}
+  else if(ev==='done'){mt.innerHTML=`<span class="${d.verified&&d.route!=='error'?'good':'bad'}">${d.route==='error'?'⚠ '+t('err'):(d.verified?'✓ '+t('ver'):'⚠ '+t('unver')+': '+esc(d.unverified.join(', ')))}</span> · <bdi>${d.usage.prompt_tokens+d.usage.completion_tokens} ${t('tok')}</bdi> · <bdi>${d.latency_ms}ms</bdi>${d.error_hint?`<br><span class="bad">${esc(d.error_hint)}</span>`:''}`;health()}
+  else if(ev==='error'){mt.innerHTML=`<span class="bad">${t('err')}: ${esc(d.message)}</span>`}};
+ try{const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,session_id:S.sid})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error||res.status)}
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n\n'))>=0){onFrame(buf.slice(0,i));buf=buf.slice(i+2)}}
+ }catch(e){mt.innerHTML=`<span class="bad">${t('err')}: ${esc(e.message)}</span>`}
+ S.busy=false;$('#send').disabled=false;$('#q').focus()}
+$('#f').onsubmit=e=>{e.preventDefault();ask($('#q').value)};
+applyLang();addMsg('bot','<div class="txt" data-i="welcome"></div>');applyLang();connect();health();setInterval(health,15000);
+</script>
+</body>
+</html>

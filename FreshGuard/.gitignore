@@ -1,0 +1,31 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# Dependencies and generated output
+node_modules/
+coverage/
+dist/
+.venv/
+.ds-venv/
+venv/
+__pycache__/
+*.py[cod]
+.dart_tool/
+.pub-cache/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.gradle/
+.kotlin/
+
+# Runtime files, logs, OS noise
+*.log
+.DS_Store
+Thumbs.db

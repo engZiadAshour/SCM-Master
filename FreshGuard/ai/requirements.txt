@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+Pillow
+torch
+torchvision
+PyYAML
+paho-mqtt
+opencv-python
+ultralytics

@@ -1,0 +1,38 @@
+﻿# Secrets (مهم جدًا)
+.env
+*.env
+!.env.example
+
+# Python virtualenvs & caches
+.venv/
+.venv-agent/
+.ds-venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Node.js
+node_modules/
+
+# Flutter / Android build outputs
+build/
+.dart_tool/
+.gradle/
+*.apk
+*.aab
+
+# Runtime databases, uploads, outputs & backups
+*.db
+*.db-wal
+*.db-shm
+uploads/
+outputs/
+.update_backup/
+orignal_data/
+
+# OS & IDE noise
+.DS_Store
+Thumbs.db
+
+latest_checkpoint.pth

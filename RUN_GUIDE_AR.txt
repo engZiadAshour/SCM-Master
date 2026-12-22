@@ -1,0 +1,209 @@
+================================================================
+   دليل تشغيل مشروع FreshGuard + AI Agent بالكامل (عربي)
+================================================================
+
+مسار المشروع الرئيسي:
+  C:\Users\Lenovo\Desktop\scm-ai-agents-full-main
+
+البورتات والمكونات:
+  - FreshGuard Backend (Node.js)   : http://127.0.0.1:3000   (/health , /docs)
+  - AI CV Service v2   (FastAPI)   : http://127.0.0.1:8000   (/health , /docs)
+  - AI Agent Dashboard (FastAPI)   : http://127.0.0.1:8001   (الداشبورد + الشات)
+  - تطبيق الموبايل     (Flutter)   : com.freshguard.freshguard_ai
+
+مهم جدًا:
+  - الموبايل يتواصل مع الـ Backend (:3000) فقط.
+  - الـ Backend (:3000) يرسل الصور/الفيديو إلى AI CV (:8000) ويحفظ النتائج.
+  - الـ AI Agent (:8001) يقرأ البيانات الحية من الـ Backend (:3000) كل ثانيتين.
+  - لا تغلق نوافذ السيرفرات الثلاثة أثناء الاستخدام أو العرض.
+
+----------------------------------------------------------------
+أولًا: أسهل طريقة لتشغيل كل شيء بضغطة واحدة
+----------------------------------------------------------------
+1) وصّل التليفون باللاب بكابل USB (وتأكد إن USB Debugging مفعّل).
+2) افتح PowerShell وشغّل:
+
+   cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main"
+   .\start_all.ps1
+
+السكربت يقوم تلقائيًا بتشغيل:
+  - Backend (:3000)
+  - AI CV (:8000)        [انتظر ~15-20 ثانية أول مرة لتحميل PyTorch]
+  - AI Agent (:8001)     [+ فتحه في المتصفح]
+  - تفعيل adb reverse tcp:3000 tcp:3000 وفتح التطبيق على التليفون (إن كان متصلًا)
+
+----------------------------------------------------------------
+ثانيًا: التشغيل اليدوي من التيرمينال (نافذة لكل خدمة)
+----------------------------------------------------------------
+
+[نافذة 1] Backend API (:3000)
+-----------------------------
+cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\FreshGuard\backend"
+node src/server.js
+
+للتأكد أنه شغّال افتح في المتصفح:
+  http://127.0.0.1:3000/health
+
+
+[نافذة 2] خدمة الذكاء الاصطناعي للصور والفيديو AI CV (:8000)
+------------------------------------------------------------
+cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\FreshGuard\ai"
+.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 0.0.0.0 --port 8000
+
+للتأكد أنها شغّالة افتح في المتصفح:
+  http://127.0.0.1:8000/health
+
+
+[نافذة 3] موقع AI Agent Dashboard + الشات (:8001)
+-------------------------------------------------
+cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\scm-ai-agents"
+$env:FRESHGUARD_BASE_URL = "http://127.0.0.1:3000"
+$env:GATEWAY_HOST = "127.0.0.1"
+$env:GATEWAY_PORT = "8001"
+.\.venv\Scripts\python.exe -m gateway
+
+ثم افتح في المتصفح:
+  http://127.0.0.1:8001
+
+(ملاحظة: شغّلنا الـ Agent على بورت 8001 حتى لا يتعارض مع AI CV على 8000.)
+
+----------------------------------------------------------------
+ثالثًا: طرق إضافية لتشغيل الـ AI Agent
+----------------------------------------------------------------
+
+1) تشغيل الـ Agent من التيرمينال مباشرةً (CLI بدون متصفح):
+   cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\scm-ai-agents"
+   $env:FRESHGUARD_BASE_URL = "http://127.0.0.1:3000"
+   .\.venv\Scripts\python.exe -m agent.cli
+
+   أو طرح سؤال واحد مباشر:
+   .\.venv\Scripts\python.exe -m agent.cli -q "نسبة العيب النهاردة كام؟" --no-log
+
+   (يمكن إضافة --mock للتجربة السريعة بدون OpenAI Key.)
+
+2) تفعيل إجابات OpenAI الحقيقية بدل وضع mock التجريبي:
+   - افتح الملف:
+     C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\scm-ai-agents\.env
+   - ضع مفتاحك أمام:
+     OPENAI_API_KEY=sk-xxxxxxxxxxxx
+   - تأكد من أسماء الموديلات واختبر المفتاح:
+     cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\scm-ai-agents"
+     .\.venv\Scripts\python.exe scripts/check_openai.py
+   - لو الموديل غير متاح، عدّل OPENAI_MODEL_FAST و OPENAI_MODEL_MAIN في .env.
+   - أعد تشغيل الـ gateway ليتحول مؤشر LLM في الهيدر من أصفر (mock) إلى أخضر.
+
+3) تجربة الـ Agent ببيانات وهمية بدون تشغيل Node.js Backend:
+   نافذة 1:
+   cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\scm-ai-agents"
+   .\.venv\Scripts\python.exe scripts/mock_backend.py --port 3000 --anomaly
+   نافذة 2:
+   شغّل الـ gateway كما بالأعلى.
+
+----------------------------------------------------------------
+رابعًا: تشغيل تطبيق الموبايل من التيرمينال (سلكي USB) — الأضمن للعرض
+----------------------------------------------------------------
+
+ميزة الطريقة السلكية:
+  - لا تتأثر بتغيّر IP الواي فاي أو بعزل الأجهزة في الراوتر (AP Isolation).
+  - سريعة ومستقرة جدًا.
+
+الخطوات على التليفون (أول مرة أو بعد تغيير الكابل):
+  1) تأكد إن كابل الـ USB يدعم نقل البيانات (ليس شحن فقط).
+  2) فعّل خيارات المطور (Developer options):
+     الإعدادات -> حول الهاتف -> معلومات البرنامج -> اضغط على "رقم الإصدار" 7 مرات.
+  3) فعّل تصحيح أخطاء USB (USB debugging):
+     الإعدادات -> النظام -> خيارات المطور -> USB debugging.
+  4) من إشعار الـ USB على التليفون اختار: نقل الملفات (File transfer / MTP).
+  5) عند ظهور رسالة "Allow USB debugging?" علّم Always allow واضغط Allow.
+
+الخطوات في PowerShell:
+  1) تأكد إن اللاب شايف التليفون (يجب أن تظهر كلمة device بجانب رقم الجهاز):
+     C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools\adb.exe devices
+
+  2) فعّل نفق الـ USB (ضروري كل مرة تفصل الكابل وتوصله من جديد!):
+     C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools\adb.exe reverse tcp:3000 tcp:3000
+
+  3) لو التطبيق مثبّت بالفعل، افتحه مباشرةً:
+     C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools\adb.exe shell monkey -p com.freshguard.freshguard_ai -c android.intent.category.LAUNCHER 1
+
+  4) لو هتثبّت أو تعيد بناء التطبيق بالربط السلكي (127.0.0.1:3000):
+     cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\FreshGuard\mobile"
+     flutter build apk --debug --target-platform android-arm64 --dart-define=USE_MOCK_DATA=false --dart-define=API_BASE_URL=http://127.0.0.1:3000 --dart-define=LIVE_FEED_URL=ws://127.0.0.1:3000/live/inspections
+     C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r build\app\outputs\flutter-apk\app-debug.apk
+
+  ملاحظة: استخدمنا --debug بدل --release لأن Windows Smart App Control
+  يمنع تشغيل أداة gen_snapshot.EXE المطلوبة لبناء نسخة Release على هذا الجهاز.
+
+----------------------------------------------------------------
+خامسًا: تشغيل تطبيق الموبايل لاسلكي (Wi-Fi / Hotspot من غير كابل)
+----------------------------------------------------------------
+
+مهم: بعض شبكات الواي فاي تفعل ميزة (AP Isolation / عزل الأجهزة) فتمنع
+التليفون من الوصول إلى اللاب مباشرةً حتى لو على نفس الشبكة!
+لضمان نجاح الطريقة اللاسلكية:
+  - استخدم Mobile Hotspot من اللاب ووصّل التليفون عليها، أو
+  - استخدم راوتر بدون AP Isolation.
+
+الخطوات:
+  1) اعرف IP اللاب الحالي:
+     ipconfig
+     (خذ رقم IPv4 Address لشبكة Wi-Fi أو Hotspot، مثال: 192.168.137.1 أو 192.168.1.18)
+
+  2) اختبر الاتصال من متصفح التليفون قبل بناء التطبيق:
+     افتح على التليفون:
+       http://<PC-IP>:3000/health
+     يجب أن يظهر رد JSON فيه "status":"ok".
+     (لو لم يفتح، تأكد من إغلاق AP Isolation أو استخدم Hotspot أو كابل USB.)
+
+  3) ابني وثبّت التطبيق مربوطًا على الـ IP الجديد (بدّل <PC-IP> برقم IPv4 الفعلي):
+     cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\FreshGuard\mobile"
+     flutter build apk --debug --target-platform android-arm64 --dart-define=USE_MOCK_DATA=false --dart-define=API_BASE_URL=http://<PC-IP>:3000 --dart-define=LIVE_FEED_URL=ws://<PC-IP>:3000/live/inspections
+     C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools\adb.exe install -r build\app\outputs\flutter-apk\app-debug.apk
+
+  4) بعد التثبيت يمكنك فصل كابل الـ USB تمامًا، فقط خلّي Backend و AI CV
+     شغّالين على اللاب والتليفون على نفس الشبكة.
+
+  بديل سريع للتشغيل المباشر أثناء التطوير (flutter run):
+     cd "C:\Users\Lenovo\Desktop\scm-ai-agents-full-main\FreshGuard\mobile"
+     flutter run --debug --dart-define=USE_MOCK_DATA=false --dart-define=API_BASE_URL=http://<PC-IP>:3000
+
+  ملاحظة: للرجوع للوضع السلكي (USB) بعدين، أعد خطوة (4) في القسم الرابع
+  لأن عنوان السيرفر يتم تثبيته وقت بناء الـ APK.
+
+----------------------------------------------------------------
+سادسًا: حسابات الدخول الموجودة في FreshGuard/backend/.env
+----------------------------------------------------------------
+  - المفتش       : inspector@freshguard.local
+  - مدير الجودة  : quality@freshguard.local
+  - مدير الشركة  : manager@freshguard.local
+
+----------------------------------------------------------------
+سابعًا: حل المشاكل السريعة
+----------------------------------------------------------------
+1) التليفون لا يظهر في adb devices:
+   - جرّب كابل USB آخر أو منفذ آخر.
+   - تأكد من اختيار "File transfer / MTP" وتفعيل USB debugging.
+
+2) يظهر unauthorized بجانب التليفون:
+   - افتح شاشة التليفون ووافق على رسالة "Allow USB debugging?".
+
+3) التطبيق لا يتصل بالسيرفر عند استخدام USB:
+   - تأكد إن Backend (:3000) شغّال.
+   - أعد تشغيل:
+     C:\Users\Lenovo\AppData\Local\Android\Sdk\platform-tools\adb.exe reverse tcp:3000 tcp:3000
+
+4) التطبيق لا يتصل بالسيرفر عبر Wi-Fi:
+   - تأكد إن IP اللاب لم يتغير (ipconfig).
+   - افتح http://<PC-IP>:3000/health من متصفح التليفون.
+   - لو فشل بسبب AP Isolation في الراوتر، استخدم Mobile Hotspot أو كابل USB.
+
+5) خطأ "port already in use" عند تشغيل سيرفر:
+   - السيرفر شغّال بالفعل في نافذة أخرى، أو أغلقه ثم أعد التشغيل.
+
+6) مؤشر LLM في موقع AI Agent لونه أصفر (mock):
+   - ضع OPENAI_API_KEY في scm-ai-agents\.env وأعد تشغيل الـ gateway.
+
+7) إيقاف كل السيرفرات بعد الانتهاء:
+   - اضغط Ctrl+C في كل نافذة من نوافذ السيرفرات (أو أغلق النوافذ).
+
+================================================================

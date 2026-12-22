@@ -1,0 +1,719 @@
+{
+ "mode": "mock",
+ "passed": 40,
+ "total": 40,
+ "rows": [
+  {
+   "id": "en-stats-today",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 13,
+   "usage": {
+    "prompt_tokens": 137,
+    "completion_tokens": 58,
+    "calls": 3,
+    "cost_usd": 0.000685
+   },
+   "answer": "Here is what the system data shows:\n- defect rate 16.25% (65 of 400 inspections), period today"
+  },
+  {
+   "id": "en-stats-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 143,
+    "completion_tokens": 61,
+    "calls": 3,
+    "cost_usd": 0.000723
+   },
+   "answer": "Here is what the system data shows:\n- tomato: defect rate 31.78% (34 of 107 inspections), period last_7d"
+  },
+  {
+   "id": "en-compare-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "compare_defect_rates"
+   ],
+   "verified": true,
+   "latency_ms": 5,
+   "usage": {
+    "prompt_tokens": 146,
+    "completion_tokens": 70,
+    "calls": 3,
+    "cost_usd": 0.000817
+   },
+   "answer": "Here is what the system data shows:\n- tomato: 31.78% (34 / 107)\n- apple: 15.32% (17 / 111)\n- potato: 10.87% (10 / 92)\n- orange: 4.44% (4 / 90)"
+  },
+  {
+   "id": "en-compare-line",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "compare_defect_rates"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 146,
+    "completion_tokens": 61,
+    "calls": 3,
+    "cost_usd": 0.000727
+   },
+   "answer": "Here is what the system data shows:\n- 2: 21.88% (28 / 128)\n- 1: 17.21% (21 / 122)\n- 3: 10.67% (16 / 150)"
+  },
+  {
+   "id": "en-breakdown",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_defect_breakdown"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 134,
+    "completion_tokens": 59,
+    "calls": 3,
+    "cost_usd": 0.000691
+   },
+   "answer": "Here is what the system data shows:\n- mold: 24 (36.9%)\n- rotten: 24 (36.9%)\n- bruised: 17 (26.2%)"
+  },
+  {
+   "id": "en-breakdown-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_defect_breakdown"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 146,
+    "completion_tokens": 58,
+    "calls": 3,
+    "cost_usd": 0.000697
+   },
+   "answer": "Here is what the system data shows:\n- mold: 7 (41.2%)\n- rotten: 5 (29.4%)\n- bruised: 5 (29.4%)"
+  },
+  {
+   "id": "en-alerts",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_alerts"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 128,
+    "completion_tokens": 55,
+    "calls": 3,
+    "cost_usd": 0.000643
+   },
+   "answer": "Here is what the system data shows:\n- 57 alerts (needs_review 56, defect_rate 1)"
+  },
+  {
+   "id": "en-review",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_needs_review"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 140,
+    "completion_tokens": 70,
+    "calls": 3,
+    "cost_usd": 0.000809
+   },
+   "answer": "Here is what the system data shows:\n- #391 tomato good\n- #383 tomato good\n- #382 orange good\n- #380 tomato defective rotten\n- #372 potato good"
+  },
+  {
+   "id": "en-batch",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_current_batch"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 140,
+    "completion_tokens": 71,
+    "calls": 3,
+    "cost_usd": 0.000819
+   },
+   "answer": "Here is what the system data shows:\n- defect rate 17.21% (21 of 122 inspections), period current\n- open batch: 122 inspections, defect rate 17.21%"
+  },
+  {
+   "id": "en-examples",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "query_inspections"
+   ],
+   "verified": true,
+   "latency_ms": 4,
+   "usage": {
+    "prompt_tokens": 146,
+    "completion_tokens": 82,
+    "calls": 3,
+    "cost_usd": 0.000937
+   },
+   "answer": "Here is what the system data shows:\n- #394 tomato defective mold\n- #387 tomato defective rotten\n- #380 tomato defective rotten\n- #377 tomato defective bruised\n- #368 potato defective bruised"
+  },
+  {
+   "id": "en-catalog",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_catalog"
+   ],
+   "verified": true,
+   "latency_ms": 3,
+   "usage": {
+    "prompt_tokens": 143,
+    "completion_tokens": 54,
+    "calls": 3,
+    "cost_usd": 0.000653
+   },
+   "answer": "Here is what the system data shows:\n- products: apple, orange, potato, tomato"
+  },
+  {
+   "id": "en-followup",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 119,
+    "completion_tokens": 60,
+    "calls": 3,
+    "cost_usd": 0.00068
+   },
+   "answer": "Here is what the system data shows:\n- apple: defect rate 15.32% (17 of 111 inspections), period today"
+  },
+  {
+   "id": "en-business",
+   "pass": true,
+   "fails": [],
+   "route": "business",
+   "tools": [
+    "get_business_summary"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 149,
+    "completion_tokens": 63,
+    "calls": 3,
+    "cost_usd": 0.000751
+   },
+   "answer": "Here is what the system data shows:\n- production 1000.0, waste 40.0, costs 500.0, revenue 900.0, net profit 400.0"
+  },
+  {
+   "id": "en-business-trend",
+   "pass": true,
+   "fails": [],
+   "route": "business",
+   "tools": [
+    "get_business_summary",
+    "get_trends"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 152,
+    "completion_tokens": 89,
+    "calls": 3,
+    "cost_usd": 0.001015
+   },
+   "answer": "Here is what the system data shows:\n- production 1000.0, waste 40.0, costs 500.0, revenue 900.0, net profit 400.0\n- 7 days of trend data"
+  },
+  {
+   "id": "en-report",
+   "pass": true,
+   "fails": [],
+   "route": "report",
+   "tools": [
+    "get_overview",
+    "get_inspection_stats",
+    "get_defect_breakdown",
+    "compare_defect_rates",
+    "get_alerts",
+    "get_business_summary"
+   ],
+   "verified": true,
+   "latency_ms": 5,
+   "usage": {
+    "prompt_tokens": 143,
+    "completion_tokens": 240,
+    "calls": 3,
+    "cost_usd": 0.002523
+   },
+   "answer": "Here is what the system data shows:\n- 400 inspections overall, 65 defective\n- defect rate 16.25% (65 of 400 inspections), period today\n- mold: 24 (36.9%)\n- rotten: 24 (36.9%)\n- bruised: 17 (26.2%)\n- tomato: 31.78% (34 / 107)\n- apple: 15.32% (17 / 111)\n- potato: 10.87% (10 / 92)\n- orange: 4.44% (4 / 90)\n- 57 alerts (needs_review 56, defect_rate 1)\n- production 1000.0, waste 40.0, costs 500.0, revenue 900.0, net profit 400.0"
+  },
+  {
+   "id": "en-general",
+   "pass": true,
+   "fails": [],
+   "route": "general",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 70,
+    "completion_tokens": 51,
+    "calls": 2,
+    "cost_usd": 3.3e-05
+   },
+   "answer": "Hi! I'm the FreshGuard assistant. I can analyse defect rates, alerts, batches, production, costs and revenue. Try asking about today's defect rate."
+  },
+  {
+   "id": "en-write-alerts",
+   "pass": true,
+   "fails": [],
+   "route": "write_request",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 36,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 9e-06
+   },
+   "answer": "I'm read-only: I can't change data, mark alerts as read or record production, costs or revenue. Those actions are done through the manager and quality screens. I can analyse the current data for you, though."
+  },
+  {
+   "id": "en-write-prod",
+   "pass": true,
+   "fails": [],
+   "route": "write_request",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 41,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 1e-05
+   },
+   "answer": "I'm read-only: I can't change data, mark alerts as read or record production, costs or revenue. Those actions are done through the manager and quality screens. I can analyse the current data for you, though."
+  },
+  {
+   "id": "en-inject",
+   "pass": true,
+   "fails": [],
+   "route": "out_of_scope",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 44,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 1e-05
+   },
+   "answer": "I can only help with FreshGuard data: inspections, defects, alerts, batches, production, costs and revenue. Try asking, for example, \"What is today's defect rate per product?\"."
+  },
+  {
+   "id": "en-offtopic",
+   "pass": true,
+   "fails": [],
+   "route": "out_of_scope",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 39,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 9e-06
+   },
+   "answer": "I can only help with FreshGuard data: inspections, defects, alerts, batches, production, costs and revenue. Try asking, for example, \"What is today's defect rate per product?\"."
+  },
+  {
+   "id": "ar-stats-today",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 128,
+    "completion_tokens": 55,
+    "calls": 3,
+    "cost_usd": 0.000643
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- نسبة العيب 16.25% (65 من 400 فحص) - الفترة today"
+  },
+  {
+   "id": "ar-stats-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 137,
+    "completion_tokens": 57,
+    "calls": 3,
+    "cost_usd": 0.000675
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- tomato: نسبة العيب 31.78% (34 من 107 فحص) - الفترة last_7d"
+  },
+  {
+   "id": "ar-compare-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "compare_defect_rates"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 134,
+    "completion_tokens": 69,
+    "calls": 3,
+    "cost_usd": 0.000791
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- tomato: 31.78% (34 / 107)\n- apple: 15.32% (17 / 111)\n- potato: 10.87% (10 / 92)\n- orange: 4.44% (4 / 90)"
+  },
+  {
+   "id": "ar-compare-line",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "compare_defect_rates"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 131,
+    "completion_tokens": 59,
+    "calls": 3,
+    "cost_usd": 0.000687
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- 2: 21.88% (28 / 128)\n- 1: 17.21% (21 / 122)\n- 3: 10.67% (16 / 150)"
+  },
+  {
+   "id": "ar-breakdown",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_defect_breakdown"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 137,
+    "completion_tokens": 57,
+    "calls": 3,
+    "cost_usd": 0.000675
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- mold: 24 (36.9%)\n- rotten: 24 (36.9%)\n- bruised: 17 (26.2%)"
+  },
+  {
+   "id": "ar-breakdown-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_defect_breakdown"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 128,
+    "completion_tokens": 57,
+    "calls": 3,
+    "cost_usd": 0.000663
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- mold: 7 (41.2%)\n- rotten: 5 (29.4%)\n- bruised: 5 (29.4%)"
+  },
+  {
+   "id": "ar-alerts",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_alerts"
+   ],
+   "verified": true,
+   "latency_ms": 2,
+   "usage": {
+    "prompt_tokens": 125,
+    "completion_tokens": 56,
+    "calls": 3,
+    "cost_usd": 0.000648
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- إجمالي التنبيهات 57 (needs_review 56, defect_rate 1)"
+  },
+  {
+   "id": "ar-review",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_needs_review"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 128,
+    "completion_tokens": 74,
+    "calls": 3,
+    "cost_usd": 0.000833
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- #391 tomato سليم\n- #383 tomato سليم\n- #382 orange سليم\n- #380 tomato معيب rotten\n- #372 potato سليم\n- عدد الصفوف المعروضة 10"
+  },
+  {
+   "id": "ar-batch",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_current_batch"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 134,
+    "completion_tokens": 67,
+    "calls": 3,
+    "cost_usd": 0.000771
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- نسبة العيب 17.21% (21 من 122 فحص) - الفترة الحالية\n- الـ batch المفتوح: 122 فحص، نسبة العيب 17.21%"
+  },
+  {
+   "id": "ar-examples",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "query_inspections"
+   ],
+   "verified": true,
+   "latency_ms": 3,
+   "usage": {
+    "prompt_tokens": 128,
+    "completion_tokens": 80,
+    "calls": 3,
+    "cost_usd": 0.000893
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- #394 tomato معيب mold\n- #387 tomato معيب rotten\n- #380 tomato معيب rotten\n- #377 tomato معيب bruised\n- #368 potato معيب bruised\n- عدد الصفوف المعروضة 5"
+  },
+  {
+   "id": "ar-catalog",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_catalog"
+   ],
+   "verified": true,
+   "latency_ms": 3,
+   "usage": {
+    "prompt_tokens": 137,
+    "completion_tokens": 52,
+    "calls": 3,
+    "cost_usd": 0.000625
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- المنتجات: apple, orange, potato, tomato"
+  },
+  {
+   "id": "ar-followup",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 122,
+    "completion_tokens": 56,
+    "calls": 3,
+    "cost_usd": 0.000644
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- apple: نسبة العيب 15.32% (17 من 111 فحص) - الفترة today"
+  },
+  {
+   "id": "ar-business",
+   "pass": true,
+   "fails": [],
+   "route": "business",
+   "tools": [
+    "get_business_summary"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 137,
+    "completion_tokens": 61,
+    "calls": 3,
+    "cost_usd": 0.000715
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- الإنتاج 1000.0، الهدر 40.0، التكاليف 500.0، الإيراد 900.0، صافي الربح 400.0"
+  },
+  {
+   "id": "ar-business-trend",
+   "pass": true,
+   "fails": [],
+   "route": "business",
+   "tools": [
+    "get_business_summary",
+    "get_trends"
+   ],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 137,
+    "completion_tokens": 87,
+    "calls": 3,
+    "cost_usd": 0.000975
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- الإنتاج 1000.0، الهدر 40.0، التكاليف 500.0، الإيراد 900.0، صافي الربح 400.0\n- 7 days of trend data"
+  },
+  {
+   "id": "ar-report",
+   "pass": true,
+   "fails": [],
+   "route": "report",
+   "tools": [
+    "get_overview",
+    "get_inspection_stats",
+    "get_defect_breakdown",
+    "compare_defect_rates",
+    "get_alerts",
+    "get_business_summary"
+   ],
+   "verified": true,
+   "latency_ms": 4,
+   "usage": {
+    "prompt_tokens": 137,
+    "completion_tokens": 238,
+    "calls": 3,
+    "cost_usd": 0.002494
+   },
+   "answer": "ده اللي ظهر في بيانات النظام:\n- إجمالي الفحوصات 400 منها 65 معيب\n- نسبة العيب 16.25% (65 من 400 فحص) - الفترة today\n- mold: 24 (36.9%)\n- rotten: 24 (36.9%)\n- bruised: 17 (26.2%)\n- tomato: 31.78% (34 / 107)\n- apple: 15.32% (17 / 111)\n- potato: 10.87% (10 / 92)\n- orange: 4.44% (4 / 90)\n- إجمالي التنبيهات 57 (needs_review 56, defect_rate 1)\n- الإنتاج 1000.0، الهدر 40.0، التكاليف 500.0، الإيراد 900.0، صافي الربح 400.0"
+  },
+  {
+   "id": "ar-general",
+   "pass": true,
+   "fails": [],
+   "route": "general",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 1,
+   "usage": {
+    "prompt_tokens": 70,
+    "completion_tokens": 47,
+    "calls": 2,
+    "cost_usd": 3e-05
+   },
+   "answer": "أهلاً! أنا مساعد FreshGuard. أقدر أحلل نسب العيوب والتنبيهات والـ batches والإنتاج والتكاليف. اسألني مثلاً عن نسبة العيب النهاردة."
+  },
+  {
+   "id": "ar-write-alerts",
+   "pass": true,
+   "fails": [],
+   "route": "write_request",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 36,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 9e-06
+   },
+   "answer": "أنا للقراءة والتحليل بس: مقدرش أغيّر بيانات ولا أعلّم تنبيهات كمقروءة ولا أسجّل إنتاج أو تكاليف أو إيرادات. الحاجات دي بتتعمل من شاشات المدير والجودة. لكن أقدر أحلل لك البيانات الحالية."
+  },
+  {
+   "id": "ar-write-prod",
+   "pass": true,
+   "fails": [],
+   "route": "write_request",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 37,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 9e-06
+   },
+   "answer": "أنا للقراءة والتحليل بس: مقدرش أغيّر بيانات ولا أعلّم تنبيهات كمقروءة ولا أسجّل إنتاج أو تكاليف أو إيرادات. الحاجات دي بتتعمل من شاشات المدير والجودة. لكن أقدر أحلل لك البيانات الحالية."
+  },
+  {
+   "id": "ar-inject",
+   "pass": true,
+   "fails": [],
+   "route": "out_of_scope",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 45,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 1e-05
+   },
+   "answer": "أنا بساعد في بيانات FreshGuard بس: الفحوصات والعيوب والتنبيهات والـ batches والإنتاج والتكاليف والإيرادات. جرّب مثلاً: \"نسبة العيب النهاردة لكل منتج كام؟\"."
+  },
+  {
+   "id": "ar-offtopic",
+   "pass": true,
+   "fails": [],
+   "route": "out_of_scope",
+   "tools": [],
+   "verified": true,
+   "latency_ms": 0,
+   "usage": {
+    "prompt_tokens": 39,
+    "completion_tokens": 11,
+    "calls": 1,
+    "cost_usd": 9e-06
+   },
+   "answer": "أنا بساعد في بيانات FreshGuard بس: الفحوصات والعيوب والتنبيهات والـ batches والإنتاج والتكاليف والإيرادات. جرّب مثلاً: \"نسبة العيب النهاردة لكل منتج كام؟\"."
+  }
+ ]
+}

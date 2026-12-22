@@ -1,0 +1,61 @@
+{
+ "mode": "openai",
+ "passed": 3,
+ "total": 3,
+ "rows": [
+  {
+   "id": "en-stats-today",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 3820,
+   "usage": {
+    "prompt_tokens": 4613,
+    "completion_tokens": 83,
+    "calls": 3,
+    "cost_usd": 0.00945
+   },
+   "answer": "Today’s overall defect rate is **16.25%** across **400 inspections** (65 defective). The period is **December 8, Cairo time**."
+  },
+  {
+   "id": "en-stats-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "get_inspection_stats"
+   ],
+   "verified": true,
+   "latency_ms": 3067,
+   "usage": {
+    "prompt_tokens": 4635,
+    "completion_tokens": 102,
+    "calls": 3,
+    "cost_usd": 0.009697
+   },
+   "answer": "Assuming “this week” means the last 7 days, the tomato defect rate was **31.78%** (34 defective out of 107 inspections) for **Dec 2–8, Cairo time**."
+  },
+  {
+   "id": "en-compare-product",
+   "pass": true,
+   "fails": [],
+   "route": "quality",
+   "tools": [
+    "compare_defect_rates"
+   ],
+   "verified": true,
+   "latency_ms": 3045,
+   "usage": {
+    "prompt_tokens": 4840,
+    "completion_tokens": 84,
+    "calls": 3,
+    "cost_usd": 0.009929
+   },
+   "answer": "Tomatoes have the highest defect rate today: **31.78%** from **107 inspections** (34 defective), for today in Cairo time."
+  }
+ ]
+}
